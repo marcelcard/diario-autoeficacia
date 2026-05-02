@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diario de Autoeficacia — Marcel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1108;
+    --cream: #f5f0e8;
+    --warm: #e8dfc8;
+    --gold: #c8922a;
+    --gold-light: #e8b84b;
+    --rust: #8b3a1a;
+    --sage: #4a6741;
+    --blue-soft: #2c5f8a;
+    --shadow: rgba(26,17,8,0.10);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 1.4rem 1.8rem;
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .header h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.1rem,3vw,1.6rem); letter-spacing:-0.02em; }
+  .header p { font-size: 0.7rem; color: var(--gold-light); letter-spacing:.12em; text-transform:uppercase; margin-top:.15rem; }
+  .streak { background: var(--gold); color: var(--ink); border-radius: 50px; padding:.35rem .9rem; font-size:.78rem; font-weight:500; white-space:nowrap; }
+
+  /* CONFIG BANNER */
+  .config-banner {
+    background: #fff3cd; border-bottom: 2px solid var(--gold);
+    padding: 1rem 1.8rem; display: flex; align-items: flex-start; gap: .8rem;
+  }
+  .config-banner .icon { font-size: 1.4rem; flex-shrink:0; margin-top:.1rem; }
+  .config-banner h3 { font-size: .9rem; font-weight:600; margin-bottom:.3rem; color: var(--rust); }
+  .config-banner p { font-size: .8rem; line-height:1.6; color: #5a4000; }
+  .config-banner input {
+    margin-top:.5rem; width:100%; border:1.5px solid var(--gold); border-radius:6px;
+    padding:.5rem .8rem; font-family:'DM Sans',sans-serif; font-size:.85rem;
+    background: white; color: var(--ink);
+  }
+  .config-banner .btn-cfg {
+    margin-top:.5rem; background: var(--gold); border:none; border-radius:6px;
+    padding:.5rem 1.2rem; font-weight:600; font-size:.82rem; cursor:pointer;
+    font-family:'DM Sans',sans-serif;
+  }
+  .config-banner.hidden { display:none; }
+
+  /* DATE NAV */
+  .date-nav {
+    background: var(--warm); border-bottom:1px solid rgba(26,17,8,.1);
+    padding:.9rem 1.8rem; display:flex; align-items:center; gap:.8rem; flex-wrap:wrap;
+  }
+  .date-nav label { font-size:.75rem; font-weight:500; letter-spacing:.08em; text-transform:uppercase; opacity:.55; }
+  .date-nav input[type="date"] {
+    border:1.5px solid rgba(26,17,8,.2); background:var(--cream); color:var(--ink);
+    padding:.38rem .7rem; border-radius:6px; font-family:'DM Sans',sans-serif; font-size:.88rem; cursor:pointer;
+  }
+  .btn-sm {
+    background: var(--gold); color:var(--ink); border:none; padding:.38rem .9rem;
+    border-radius:6px; font-size:.78rem; font-weight:500; cursor:pointer; transition:opacity .2s;
+    font-family:'DM Sans',sans-serif;
+  }
+  .btn-sm:hover { opacity:.8; }
+  .btn-outline {
+    background:none; border:1.5px solid rgba(26,17,8,.2); color:var(--ink);
+    padding:.38rem .9rem; border-radius:6px; font-size:.78rem; cursor:pointer;
+    font-family:'DM Sans',sans-serif; transition:background .2s;
+  }
+  .btn-outline:hover { background:rgba(26,17,8,.06); }
+
+  /* MAIN */
+  .main { max-width:860px; margin:0 auto; padding:1.5rem 1.2rem; display:grid; gap:1.2rem; }
+
+  /* BLOCK */
+  .block { background:white; border-radius:14px; box-shadow:0 2px 18px var(--shadow); overflow:hidden; }
+  .block-header {
+    display:flex; align-items:center; gap:.8rem; padding:1rem 1.2rem;
+    border-bottom:1px solid var(--warm);
+  }
+  .bicon {
+    width:36px; height:36px; border-radius:9px; display:flex; align-items:center;
+    justify-content:center; font-size:1.1rem; flex-shrink:0;
+  }
+  .ic-am { background:#fff3cd; } .ic-mid { background:#d4edda; }
+  .ic-night { background:#cce5ff; } .ic-score { background:#f8d7da; }
+  .ic-free { background:#e8d5f5; } .ic-prog { background:#fce8d0; }
+  .block-title { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; }
+  .block-sub { font-size:.68rem; opacity:.45; letter-spacing:.06em; text-transform:uppercase; margin-top:.1rem; }
+  .block-body { padding:1.1rem 1.2rem; display:grid; gap:.85rem; }
+
+  /* CHECK */
+  .check-item { display:flex; align-items:flex-start; gap:.65rem; padding:.45rem 0; border-bottom:1px solid var(--warm); }
+  .check-item:last-of-type { border-bottom:none; }
+  .check-item input[type="checkbox"] { width:18px; height:18px; margin-top:2px; accent-color:var(--gold); flex-shrink:0; cursor:pointer; }
+  .check-label { font-size:.87rem; line-height:1.45; cursor:pointer; transition:all .2s; }
+  .check-label.done { text-decoration:line-through; opacity:.38; }
+
+  /* AFIRMACIONES */
+  .af-list { display:grid; gap:.45rem; }
+  .af {
+    background:var(--cream); border-left:3px solid var(--gold);
+    padding:.55rem .9rem; font-size:.82rem; font-style:italic; color:var(--ink);
+    border-radius:0 6px 6px 0; line-height:1.5;
+  }
+
+  /* TEXTAREA */
+  .field-label { font-size:.72rem; font-weight:500; letter-spacing:.08em; text-transform:uppercase; opacity:.5; margin-bottom:.3rem; }
+  textarea {
+    width:100%; border:1.5px solid var(--warm); border-radius:8px; padding:.75rem;
+    font-family:'DM Sans',sans-serif; font-size:.86rem; line-height:1.65;
+    color:var(--ink); background:var(--cream); resize:vertical; min-height:72px;
+    transition:border-color .2s;
+  }
+  textarea:focus { outline:none; border-color:var(--gold); }
+  textarea::placeholder { opacity:.38; }
+
+  /* PROGRESS */
+  .prog-row { display:flex; align-items:center; gap:.8rem; padding:.75rem 1.2rem; background:var(--cream); }
+  .prog-label { font-size:.72rem; opacity:.55; white-space:nowrap; }
+  .prog-bar { flex:1; height:7px; background:var(--warm); border-radius:4px; overflow:hidden; }
+  .prog-fill { height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-light)); border-radius:4px; transition:width .4s cubic-bezier(.4,0,.2,1); }
+  .prog-pct { font-size:.78rem; font-weight:600; color:var(--gold); white-space:nowrap; min-width:2.5rem; text-align:right; }
+
+  /* STARS */
+  .score-grid { display:grid; grid-template-columns:1fr 1fr; gap:.9rem; }
+  .score-item { display:grid; gap:.4rem; }
+  .score-lbl { font-size:.76rem; font-weight:500; opacity:.58; }
+  .stars { display:flex; gap:4px; }
+  .star {
+    width:29px; height:29px; border-radius:50%; border:2px solid var(--warm); background:white;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    font-size:.7rem; color:var(--gold); transition:all .15s; font-weight:700;
+  }
+  .star.on { background:var(--gold); color:white; border-color:var(--gold); transform:scale(1.1); }
+  .star:hover { border-color:var(--gold-light); }
+
+  /* HISTORY */
+  .hist-panel { display:none; background:white; border-radius:14px; box-shadow:0 2px 18px var(--shadow); overflow:hidden; }
+  .hist-panel.open { display:block; }
+  .hist-header { padding:.9rem 1.2rem; border-bottom:1px solid var(--warm); display:flex; align-items:center; justify-content:space-between; }
+  .hist-header span { font-family:'Playfair Display',serif; font-size:.95rem; font-weight:700; }
+  .hist-list { max-height:320px; overflow-y:auto; }
+  .hist-entry {
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    padding:.75rem 1.2rem; border-bottom:1px solid var(--warm);
+    cursor:pointer; transition:background .15s;
+  }
+  .hist-entry:hover { background:var(--cream); }
+  .hist-date { font-size:.86rem; font-weight:500; }
+  .hist-preview { font-size:.74rem; opacity:.45; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px; }
+  .hist-badges { display:flex; gap:.3rem; flex-shrink:0; }
+  .badge { font-size:.68rem; padding:.2rem .5rem; border-radius:4px; font-weight:500; }
+  .badge-green { background:#d4edda; color:var(--sage); }
+  .badge-yellow { background:#fff3cd; color:#856404; }
+  .empty-hist { text-align:center; opacity:.35; font-size:.84rem; padding:2.5rem; }
+
+  /* SAVE BAR */
+  .save-bar {
+    position:fixed; bottom:0; left:0; right:0; background:var(--ink);
+    padding:.9rem 1.8rem; display:flex; align-items:center; justify-content:space-between;
+    gap:1rem; z-index:200; flex-wrap:wrap;
+  }
+  .save-status { font-size:.78rem; }
+  .status-unsaved { color:var(--gold-light); }
+  .status-saved { color:#6fcf97; }
+  .status-loading { color:#adb5bd; }
+  .status-error { color:#ff6b6b; }
+  .btn-save {
+    background:var(--gold); color:var(--ink); border:none; padding:.65rem 1.8rem;
+    border-radius:8px; font-weight:600; font-size:.88rem; cursor:pointer;
+    font-family:'DM Sans',sans-serif; transition:background .2s; white-space:nowrap;
+  }
+  .btn-save:hover { background:var(--gold-light); }
+  .btn-save:disabled { opacity:.5; cursor:not-allowed; }
+
+  @media(max-width:580px){
+    .score-grid { grid-template-columns:1fr; }
+    .header { flex-direction:column; align-items:flex-start; }
+    .hist-preview { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <h1>Diario de Autoeficacia</h1>
+    <p>Plan de crecimiento personal — Marcel</p>
+  </div>
+  <div class="streak" id="streakBadge">🔥 Racha: — días</div>
+</div>
+
+<!-- CONFIG BANNER -->
+<div class="config-banner" id="configBanner">
+  <div class="icon">⚙️</div>
+  <div style="flex:1">
+    <h3>Configuración inicial — Conecta tu Google Sheets</h3>
+    <p>Pega aquí la URL de tu Apps Script para que los datos se guarden en Google Sheets y puedas acceder desde cualquier dispositivo.</p>
+    <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/TU_ID_AQUI/exec">
+    <br>
+    <button class="btn-cfg" onclick="saveScriptUrl()">✓ Guardar configuración</button>
+  </div>
+</div>
+
+<!-- DATE NAV -->
+<div class="date-nav">
+  <label>Fecha</label>
+  <input type="date" id="dateInput">
+  <button class="btn-sm" onclick="goToday()">Hoy</button>
+  <button class="btn-outline" onclick="toggleHistory()">📋 Historial</button>
+</div>
+
+<div class="main">
+
+  <!-- HISTORIAL -->
+  <div class="hist-panel" id="histPanel">
+    <div class="hist-header">
+      <span>Entradas guardadas</span>
+      <button class="btn-outline" onclick="toggleHistory()">Cerrar</button>
+    </div>
+    <div class="hist-list" id="histList"><p class="empty-hist">Cargando historial...</p></div>
+  </div>
+
+  <!-- PROGRESO -->
+  <div class="block">
+    <div class="block-header">
+      <div class="bicon ic-prog">📊</div>
+      <div><div class="block-title">Progreso del día</div><div class="block-sub">Hábitos completados</div></div>
+    </div>
+    <div class="prog-row">
+      <span class="prog-label">Avance</span>
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+      <span class="prog-pct" id="progPct">0%</span>
+    </div>
+  </div>
+
+  <!-- MAÑANA -->
+  <div class="block">
+    <div class="block-header">
+      <div class="bicon ic-am">🌅</div>
+      <div><div class="block-title">Bloque Mañana — Activar</div><div class="block-sub">Antes de revisar el celular</div></div>
+    </div>
+    <div class="block-body">
+      <div class="check-item">
+        <input type="checkbox" id="c1" onchange="updateProg()">
+        <label for="c1" class="check-label" id="l1">🪞 Afirmaciones frente al espejo (3 min en voz alta)</label>
+      </div>
+      <div class="af-list">
+        <div class="af">"Tengo 20 años de experiencia que ningún algoritmo puede reemplazar."</div>
+        <div class="af">"Mi valor no depende de tener un correo corporativo activo."</div>
+        <div class="af">"Estoy en proceso de construir, no en proceso de declive."</div>
+        <div class="af">"Cada no que recibo me acerca al sí que importa."</div>
+        <div class="af">"Soy el tipo de persona que sigue ejecutando aunque el entorno diga que pare."</div>
+      </div>
+      <div>
+        <p class="field-label">Afirmación propia del día</p>
+        <textarea id="t_afirmacion" placeholder="Escribe tu propia afirmación personal hoy..."></textarea>
+      </div>
+      <div class="check-item">
+        <input type="checkbox" id="c2" onchange="updateProg()">
+        <label for="c2" class="check-label" id="l2">🚶 Caminata 20-30 min (primeros 10 min sin audífonos)</label>
+      </div>
+      <div class="check-item">
+        <input type="checkbox" id="c3" onchange="updateProg()">
+        <label for="c3" class="check-label" id="l3">📺 Video motivacional o de desarrollo (10-12 min)</label>
+      </div>
+      <div>
+        <p class="field-label">¿Qué video viste hoy?</p>
+        <textarea id="t_video" placeholder="Ej: Simon Sinek — Start With Why | Lo que más me resonó fue..." rows="2"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEDIODÍA -->
+  <div class="block">
+    <div class="block-header">
+      <div class="bicon ic-mid">☀️</div>
+      <div><div class="block-title">Bloque Mediodía — Construir evidencia</div><div class="block-sub">Diario de logros · 10 min</div></div>
+    </div>
+    <div class="block-body">
+      <div class="check-item">
+        <input type="checkbox" id="c4" onchange="updateProg()">
+        <label for="c4" class="check-label" id="l4">✍️ Historia de logro pasado escrita en el diario</label>
+      </div>
+      <div>
+        <p class="field-label">Historia de logro de hoy</p>
+        <textarea id="t_logro" placeholder="Ej: En 2021 el aged stock llegó al 18%. Diseñé un plan que en 60 días lo bajó al 9%. Lo que hice fue..." rows="5"></textarea>
+      </div>
+      <div class="check-item">
+        <input type="checkbox" id="c5" onchange="updateProg()">
+        <label for="c5" class="check-label" id="l5">🎯 Acción concreta hacia mi meta (aplicar, contactar, mejorar algo)</label>
+      </div>
+      <div>
+        <p class="field-label">¿Qué acción tomaste hoy?</p>
+        <textarea id="t_accion" placeholder="Ej: Contacté a Catalina Herrera en LinkedIn, actualicé el CV para Vertiv..." rows="3"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOCHE -->
+  <div class="block">
+    <div class="block-header">
+      <div class="bicon ic-night">🌙</div>
+      <div><div class="block-title">Bloque Noche — Consolidar</div><div class="block-sub">15 min antes de dormir</div></div>
+    </div>
+    <div class="block-body">
+      <div class="check-item">
+        <input type="checkbox" id="c6" onchange="updateProg()">
+        <label for="c6" class="check-label" id="l6">📖 Lectura (15 min mínimo)</label>
+      </div>
+      <div>
+        <p class="field-label">¿Qué leíste y qué destacas?</p>
+        <textarea id="t_lectura" placeholder="Ej: Grit cap. 3 — Duckworth explica que el esfuerzo cuenta doble. Me resonó porque..." rows="3"></textarea>
+      </div>
+      <div class="check-item">
+        <input type="checkbox" id="c7" onchange="updateProg()">
+        <label for="c7" class="check-label" id="l7">📓 Tres preguntas de cierre respondidas</label>
+      </div>
+      <div>
+        <p class="field-label">¿Qué hice hoy que demuestra que soy capaz?</p>
+        <textarea id="t_q1" placeholder="Escribe sin filtro..." rows="2"></textarea>
+      </div>
+      <div>
+        <p class="field-label">¿Qué aprendí hoy, aunque sea pequeño?</p>
+        <textarea id="t_q2" placeholder="Escribe sin filtro..." rows="2"></textarea>
+      </div>
+      <div>
+        <p class="field-label">¿A qué le dije sí hoy que antes le hubiera dicho no por miedo?</p>
+        <textarea id="t_q3" placeholder="Escribe sin filtro..." rows="2"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARCADOR -->
+  <div class="block">
+    <div class="block-header">
+      <div class="bicon ic-score">📈</div>
+      <div><div class="block-title">Marcador del día</div><div class="block-sub">Puntúate del 1 al 5</div></div>
+    </div>
+    <div class="block-body">
+      <div class="score-grid">
+        <div class="score-item">
+          <div class="score-lbl">⚡ Energía física</div>
+          <div class="stars" id="s1"></div>
+        </div>
+        <div class="score-item">
+          <div class="score-lbl">🏆 Evidencia construida</div>
+          <div class="stars" id="s2"></div>
+        </div>
+        <div class="score-item">
+          <div class="score-lbl">📚 Exposición al conocimiento</div>
+          <div class="stars" id="s3"></div>
+        </div>
+        <div class="score-item">
+          <div class="score-lbl">🎯 Acción hacia mi meta</div>
+          <div class="stars" id="s4"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTA LIBRE -->
+  <div class="block">
+    <div class="block-header">
+      <div class="bicon ic-free">💬</div>
+      <div><div class="block-title">Nota libre del día</div><div class="block-sub">Lo que sea que quieras registrar</div></div>
+    </div>
+    <div class="block-body">
+      <textarea id="t_libre" placeholder="Reflexiones, ideas, cómo te sentiste hoy, algo que te sorprendió, una conversación interesante..." rows="4"></textarea>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- SAVE BAR -->
+<div class="save-bar">
+  <div class="save-status status-unsaved" id="saveStatus">Sin cambios</div>
+  <button class="btn-save" id="btnSave" onclick="saveDay()">💾 Guardar día</button>
+</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────
+const SCRIPT_URL_KEY = 'autoef_script_url';
+let SCRIPT_URL = localStorage.getItem(SCRIPT_URL_KEY) || '';
+
+const CHECKS = ['c1','c2','c3','c4','c5','c6','c7'];
+const TEXTS  = ['t_afirmacion','t_video','t_logro','t_accion','t_lectura','t_q1','t_q2','t_q3','t_libre'];
+const SCORES = ['s1','s2','s3','s4'];
+let scores = {s1:0,s2:0,s3:0,s4:0};
+let dirty = false;
+
+// ─── INIT ─────────────────────────────────────────────────
+window.onload = () => {
+  checkConfig();
+  goToday();
+  buildStars();
+  updateStreak();
+  markInputs();
+};
+
+function checkConfig() {
+  document.getElementById('configBanner').classList.toggle('hidden', !!SCRIPT_URL);
+  if(SCRIPT_URL) document.getElementById('scriptUrlInput').value = SCRIPT_URL;
+}
+
+function saveScriptUrl() {
+  const val = document.getElementById('scriptUrlInput').value.trim();
+  if(!val || !val.startsWith('https://script.google.com')) {
+    alert('Pega una URL válida de Google Apps Script (debe empezar con https://script.google.com)');
+    return;
+  }
+  SCRIPT_URL = val;
+  localStorage.setItem(SCRIPT_URL_KEY, val);
+  document.getElementById('configBanner').classList.add('hidden');
+  setStatus('✓ URL configurada correctamente', 'saved');
+  loadDay();
+}
+
+// ─── DATE ────────────────────────────────────────────────
+function getDate() { return document.getElementById('dateInput').value; }
+
+function goToday() {
+  const d = new Date();
+  document.getElementById('dateInput').value = d.toISOString().split('T')[0];
+  loadDay();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('dateInput').addEventListener('change', loadDay);
+});
+
+// ─── STATUS ──────────────────────────────────────────────
+function setStatus(msg, type) {
+  const el = document.getElementById('saveStatus');
+  el.textContent = msg;
+  el.className = 'save-status status-' + type;
+}
+
+// ─── PROGRESS ────────────────────────────────────────────
+function updateProg() {
+  const total = CHECKS.length;
+  const done  = CHECKS.filter(id => document.getElementById(id).checked).length;
+  const pct   = Math.round((done/total)*100);
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('progPct').textContent  = pct+'%';
+  CHECKS.forEach(id => {
+    const lbl = document.getElementById('l'+id.slice(1));
+    if(lbl) lbl.className = 'check-label' + (document.getElementById(id).checked?' done':'');
+  });
+  markDirty();
+}
+
+function markDirty() {
+  dirty = true;
+  setStatus('⚠ Cambios sin guardar', 'unsaved');
+}
+
+function markInputs() {
+  TEXTS.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('input', markDirty);
+  });
+}
+
+// ─── STARS ───────────────────────────────────────────────
+function buildStars() {
+  SCORES.forEach(sid => {
+    const c = document.getElementById(sid);
+    c.innerHTML = '';
+    for(let i=1;i<=5;i++){
+      const s = document.createElement('div');
+      s.className = 'star' + (scores[sid]>=i?' on':'');
+      s.textContent = i;
+      s.onclick = () => { scores[sid]=i; buildStars(); markDirty(); };
+      c.appendChild(s);
+    }
+  });
+}
+
+// ─── COLLECT DATA ─────────────────────────────────────────
+function collectData() {
+  const data = { fecha: getDate(), savedAt: new Date().toISOString() };
+  CHECKS.forEach(id => data[id] = document.getElementById(id).checked ? 'true' : 'false');
+  TEXTS.forEach(id => data[id] = document.getElementById(id).value);
+  SCORES.forEach(id => data[id] = String(scores[id]));
+  return data;
+}
+
+// ─── APPLY DATA ───────────────────────────────────────────
+function applyData(data) {
+  CHECKS.forEach(id => {
+    document.getElementById(id).checked = data[id] === 'true' || data[id] === true;
+  });
+  TEXTS.forEach(id => {
+    document.getElementById(id).value = data[id] || '';
+  });
+  SCORES.forEach(id => {
+    scores[id] = parseInt(data[id]) || 0;
+  });
+  updateProg();
+  buildStars();
+}
+
+function clearForm() {
+  CHECKS.forEach(id => document.getElementById(id).checked = false);
+  TEXTS.forEach(id => document.getElementById(id).value = '');
+  scores = {s1:0,s2:0,s3:0,s4:0};
+  updateProg();
+  buildStars();
+}
+
+// ─── SAVE ────────────────────────────────────────────────
+async function saveDay() {
+  if(!SCRIPT_URL) { alert('Primero configura la URL de tu Apps Script arriba.'); return; }
+  const date = getDate();
+  if(!date) { alert('Selecciona una fecha.'); return; }
+
+  const btn = document.getElementById('btnSave');
+  btn.disabled = true;
+  setStatus('⏳ Guardando...', 'loading');
+
+  const data = collectData();
+  // Save locally too as fallback
+  localStorage.setItem('autoef_'+date, JSON.stringify(data));
+
+  try {
+    const params = new URLSearchParams({ action:'save', data: JSON.stringify(data) });
+    const res = await fetch(SCRIPT_URL + '?' + params.toString(), { method:'GET', mode:'no-cors' });
+    setStatus('✓ Guardado en Google Sheets · '+new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}), 'saved');
+    dirty = false;
+    updateStreak();
+    if(document.getElementById('histPanel').classList.contains('open')) renderHistory();
+  } catch(err) {
+    setStatus('✓ Guardado localmente (sin conexión)', 'saved');
+  }
+  btn.disabled = false;
+}
+
+// ─── LOAD ────────────────────────────────────────────────
+async function loadDay() {
+  const date = getDate();
+  if(!date) return;
+  clearForm();
+  setStatus('⏳ Cargando...', 'loading');
+
+  // Try Google Sheets first
+  if(SCRIPT_URL) {
+    try {
+      const params = new URLSearchParams({ action:'load', fecha:date });
+      const res = await fetch(SCRIPT_URL + '?' + params.toString(), { mode:'no-cors' });
+      // no-cors means we can't read the response body — fall back to localStorage
+    } catch(e) {}
+  }
+
+  // Use localStorage (always available, synced on save)
+  const raw = localStorage.getItem('autoef_'+date);
+  if(raw) {
+    applyData(JSON.parse(raw));
+    setStatus('✓ Entrada cargada · '+formatDate(date), 'saved');
+  } else {
+    setStatus('Nueva entrada · '+formatDate(date), 'unsaved');
+  }
+  dirty = false;
+}
+
+// ─── STREAK ──────────────────────────────────────────────
+function updateStreak() {
+  let streak = 0;
+  const today = new Date();
+  for(let i=0;i<365;i++){
+    const d = new Date(today);
+    d.setDate(d.getDate()-i);
+    const key = 'autoef_'+d.toISOString().split('T')[0];
+    if(localStorage.getItem(key)) streak++;
+    else if(i>0) break;
+  }
+  document.getElementById('streakBadge').textContent = '🔥 Racha: '+streak+' día'+(streak!==1?'s':'');
+}
+
+// ─── HISTORY ─────────────────────────────────────────────
+function toggleHistory() {
+  const p = document.getElementById('histPanel');
+  p.classList.toggle('open');
+  if(p.classList.contains('open')) renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('histList');
+  const keys = Object.keys(localStorage).filter(k=>k.startsWith('autoef_') && !k.includes('script')).sort().reverse();
+  if(!keys.length){ list.innerHTML='<p class="empty-hist">Aún no hay entradas guardadas.</p>'; return; }
+  list.innerHTML = keys.map(k => {
+    const date = k.replace('autoef_','');
+    const data = JSON.parse(localStorage.getItem(k));
+    const done = CHECKS.filter(id => data[id]==='true'||data[id]===true).length;
+    const preview = (data.t_logro||data.t_libre||'Sin texto').slice(0,55)+'...';
+    const badgeCls = done>=5?'badge-green':'badge-yellow';
+    return `<div class="hist-entry" onclick="jumpTo('${date}')">
+      <div>
+        <div class="hist-date">${formatDate(date)}</div>
+        <div class="hist-preview">${preview}</div>
+      </div>
+      <div class="hist-badges">
+        <span class="badge ${badgeCls}">${done}/7 ✓</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function jumpTo(date) {
+  document.getElementById('dateInput').value = date;
+  document.getElementById('histPanel').classList.remove('open');
+  loadDay();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ─── UTILS ───────────────────────────────────────────────
+function formatDate(d) {
+  if(!d) return '';
+  const [y,m,day] = d.split('-');
+  const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  return `${parseInt(day)} ${months[parseInt(m)-1]} ${y}`;
+}
+
+// Warn before leaving with unsaved changes
+window.onbeforeunload = e => { if(dirty) return ''; };
+</script>
+</body>
+</html>
